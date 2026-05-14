@@ -1,7 +1,9 @@
 import React from 'react'
 import image from "../img/products/product-1.jpg"
+import Footer from './Footer'
 function Home(){
     return(
+     <>
         <main>
             <section id="produits">
                 <div id="produits-liste">
@@ -158,6 +160,8 @@ alt="image appareil" />
                 </form>
             </aside>
         </main>
+         <Footer/>
+        </>
     )
 }
 export default Home
