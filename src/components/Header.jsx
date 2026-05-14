@@ -1,4 +1,6 @@
 import React from 'react'
+import { Link, NavLink } from 'react-router-dom' 
+
 import useimage from "../img/user.png"
 export default function Header() {
     function userMenuToggle(event) {
@@ -34,8 +36,10 @@ export default function Header() {
                     </div>
                     <nav>
                         <ul>
-                            <li><a href="index.html" class="active">Accueil</a></li>
-                            <li><a href="panier.html" class="">Panier (<span id="nav-panier">0</span>)</a></li>
+                          <li><NavLink to="/" className={({isActive}) => (isActive ? 'active' : '')}> 
+    Accueil</NavLink></li> 
+<li><NavLink to="/panier" className={({isActive}) => (isActive ? 'active' : '')}> 
+    Panier (<span id="nav-panier">0</span>)</NavLink></li>
                             <li><a href="#" class="">Contact</a></li>                        
                         </ul>
                     </nav>

@@ -160,7 +160,6 @@ alt="image appareil" />
                 </form>
             </aside>
         </main>
-         <Footer/>
         </>
     )
 }
