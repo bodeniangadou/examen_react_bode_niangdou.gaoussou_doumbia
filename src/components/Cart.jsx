@@ -6,36 +6,36 @@ export default function Cart() {
                 <table>
                     <thead>
                         <tr>
-                            <th class="photo">Photo</th>
-                            <th class="nom">Nom</th>
-                            <th class="prix">Prix (F CFA)</th>
-                            <th class="quantite">Quantité</th>
-                            <th class="total">Total (F CFA)</th>
-                            <th class="action">Action</th>
+                            <th className="photo">Photo</th>
+                            <th className="nom">Nom</th>
+                            <th className="prix">Prix (F CFA)</th>
+                            <th className="quantite">Quantité</th>
+                            <th className="total">Total (F CFA)</th>
+                            <th className="action">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr id="1">
-                            <td class="photo"><img src={require("../img/products/product-1.jpg")} /></td>
-                            <td class="nom">Polo bleu</td>
-                            <td class="prix">3000</td>
-                            <td class="quantite">2</td>
-                            <td class="total">6000</td>
-                            <td class="action"><button class="plus-panier"><img src={require("../img/icons/add.png")} /></button><button class="minus-panier"><img src={require("../img/icons/minus.png")} /></button><button class="remove-panier"><img src={require("../img/icons/delete.png")} /></button></td>
+                            <td className="photo"><img src={require("../img/products/product-1.jpg")} /></td>
+                            <td className="nom">Polo bleu</td>
+                            <td className="prix">3000</td>
+                            <td className="quantite">2</td>
+                            <td className="total">6000</td>
+                            <td className="action"><button className="plus-panier"><img src={require("../img/icons/add.png")} /></button><button className="minus-panier"><img src={require("../img/icons/minus.png")} /></button><button className="remove-panier"><img src={require("../img/icons/delete.png")} /></button></td>
                         </tr>
                         <tr id="2">
-                            <td class="photo"><img src={require("../img/products/product-2.jpg")} /></td>
-                            <td class="nom">App photo</td>
-                            <td class="prix">3000</td>
-                            <td class="quantite">2</td>
-                            <td class="total">6000</td>
-                            <td class="action"><button class="plus-panier"><img src={require("../img/icons/add.png")} /></button><button class="minus-panier"><img src={require("../img/icons/minus.png")} /></button><button class="remove-panier"><img src={require("../img/icons/delete.png")} /></button></td>
+                            <td className="photo"><img src={require("../img/products/product-2.jpg")} /></td>
+                            <td className="nom">App photo</td>
+                            <td className="prix">3000</td>
+                            <td className="quantite">2</td>
+                            <td className="total">6000</td>
+                            <td className="action"><button className="plus-panier"><img src={require("../img/icons/add.png")} /></button><button className="minus-panier"><img src={require("../img/icons/minus.png")} /></button><button className="remove-panier"><img src={require("../img/icons/delete.png")} /></button></td>
                         </tr>
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="2" class="grandtotal">GRAND TOTAL (F CFA)</td>
-                            <td colspan="4" class="grandtotalv">20000</td>
+                            <td colSpan="2" className="grandtotal">GRAND TOTAL (F CFA)</td>
+                            <td colSpan="4" className="grandtotalv">20000</td>
                         </tr>
                     </tfoot>
                 </table>

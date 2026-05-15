@@ -26,11 +26,11 @@ export default function Header() {
                         </div>
                         <div className="menu">
                             <ul>
-                                <li><a href="connexion.html"><ion-icon name="log-in-outline"></ion-icon>Connexion</a></li>
-                                <li><a href="inscription.html"><ion-icon name="person-add-outline"></ion-icon>Inscription</a></li>
-                                <li><a href="#"><ion-icon name="person-outline"></ion-icon>Profile</a></li>
-                                <li><a href="#"><ion-icon name="cart-outline"></ion-icon>Mes commandes</a></li>
-                                <li><a href="deconnexion.html"><ion-icon name="log-out-outline"></ion-icon>Déconnexion</a></li>
+                                <li><NavLink to="/connexion"><ion-icon name="log-in-outline"></ion-icon>Connexion</NavLink></li>
+                                <li><NavLink to="/inscription"><ion-icon name="person-add-outline"></ion-icon>Inscription</NavLink></li>
+                                <li><NavLink to="/"><ion-icon name="person-outline"></ion-icon>Profile</NavLink></li>
+                                <li><NavLink to="/"><ion-icon name="cart-outline"></ion-icon>Mes commandes</NavLink></li>
+                                <li><NavLink to="deconnexion.html"><ion-icon name="log-out-outline"></ion-icon>Déconnexion</NavLink></li>
                             </ul>
                         </div>
                     </div>
@@ -40,7 +40,7 @@ export default function Header() {
     Accueil</NavLink></li> 
 <li><NavLink to="/panier" className={({isActive}) => (isActive ? 'active' : '')}> 
     Panier (<span id="nav-panier">0</span>)</NavLink></li>
-                            <li><a href="#" class="">Contact</a></li>                        
+                            <li><NavLink to="/contact" className="">Contact</NavLink></li>                        
                         </ul>
                     </nav>
                 </div>
