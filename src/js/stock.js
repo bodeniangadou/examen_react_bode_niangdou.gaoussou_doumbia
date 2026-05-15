@@ -10,7 +10,7 @@
     {
         'id': 2,
         'nom': 'Pollo bleu', 
-        'categorie': 'Habits-Mode', 
+        'categorie': 'Habits/Mode', 
         'prix': 10000, 
         'photo': 'product-2.jpg',
         'description': 'Le pollo bleu... Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis, nostrum ipsum ea iusto porro quae dolore est cumque minima voluptas assumenda modi ex inventore repellendus! Quae nobis eius at nostrum!'
@@ -18,7 +18,7 @@
     {
         'id': 3,
         'nom': 'Lampe de lit', 
-        'categorie': 'Meuble', 
+        'categorie': 'Meubles', 
         'prix': 25000, 
         'photo': 'product-3.jpg',
         'description': 'La lampe de lit... Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis, nostrum ipsum ea iusto porro quae dolore est cumque minima voluptas assumenda modi ex inventore repellendus! Quae nobis eius at nostrum!'
@@ -26,7 +26,7 @@
     {
         'id': 4,
         'nom': 'Basket Nike', 
-        'categorie': 'Habits-Mode', 
+        'categorie': 'Habits/Mode', 
         'prix': 15000, 
         'photo': 'product-4.jpg',
         'description': 'Le basket nike... Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis, nostrum ipsum ea iusto porro quae dolore est cumque minima voluptas assumenda modi ex inventore repellendus! Quae nobis eius at nostrum!'
@@ -50,7 +50,7 @@
     {
         'id': 7,
         'nom': 'Chemise noire', 
-        'categorie': 'Habits-Mode', 
+        'categorie': 'Habits/Mode', 
         'prix': 6000, 
         'photo': 'product-7.jpg',
         'description': 'La chemise noire... Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis, nostrum ipsum ea iusto porro quae dolore est cumque minima voluptas assumenda modi ex inventore repellendus! Quae nobis eius at nostrum!'
@@ -66,7 +66,7 @@
     {
         'id': 9,
         'nom': 'Fauteille de bureu', 
-        'categorie': 'Meuble', 
+        'categorie': 'Meubles', 
         'prix': 75000, 
         'photo': 'product-9.jpg',
         'description': 'Le fauteille... Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis, nostrum ipsum ea iusto porro quae dolore est cumque minima voluptas assumenda modi ex inventore repellendus! Quae nobis eius at nostrum!'
