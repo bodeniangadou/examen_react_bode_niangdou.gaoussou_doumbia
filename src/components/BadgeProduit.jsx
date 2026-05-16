@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from "react-router-dom" 
 
 export default function BadgeProduit({produit}) {
     
@@ -13,7 +14,7 @@ export default function BadgeProduit({produit}) {
                         </div>
                         <div className="produit-bouton">
                             <button className="ajout-panier-btn" id="1">+Panier</button>
-                            <button className="details-btn" id="1">Détails</button>
+<Link to={`/details/${produit.id}`} className="details-btn">Détails</Link> 
                         </div>
     </div>
   )
