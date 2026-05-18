@@ -26,6 +26,9 @@ const newPanier = panier.filter(
 ) 
 setPanier(newPanier) 
 }
+const handleAlert = () => {
+    alert("Une alerte !");
+  };
   return (
     <main>
             <div id="panier">
@@ -56,9 +59,22 @@ setPanier(newPanier)
   </tfoot> 
                 </table>
                 <div id="btns-confirmer-annuler-panier">
+                    
                     <button id="confirmer-payer">Confirmer le panier et payer</button>
-                    <button id="vider-panier">Vider le panier et reprendre</button>
-                </div>
+ <button 
+  id="vider-panier" 
+  onClick={() => {
+    const confirmer = window.confirm("Voulez-vous vraiment vider tout votre panier ?");
+    if (confirmer) {
+      setPanier([]);
+    }
+    else{
+        alert("Votre panier n'a pas été vidé !")
+    }
+  }}
+>
+  Vider le panier et reprendre
+</button>   </div>
             </div>
         </main>
   )
