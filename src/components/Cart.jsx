@@ -19,6 +19,12 @@ export default function Cart({panier, setPanier}) {
     }) 
     setPanier(newPanier) 
   } 
+  const suppItemPanier = (produit) => { 
+const newPanier = panier.filter( 
+(item) => item.produit.id !== produit.id 
+) 
+setPanier(newPanier) 
+}
   return (
     <main>
             <div id="panier">
@@ -48,8 +54,8 @@ export default function Cart({panier, setPanier}) {
  <button className="plus-panier" onClick={()=>plusQtePanier(item.produit)}> 
    <img src={btnPlus}/></button>              <button className="minus-panier" onClick={()=>moinQtePanier(item.produit)}> 
     <img src={btnMoins}/></button> 
-           <button className="remove-panier"><img src={btnDelete}/></button> 
-        </td> 
+<button className="remove-panier" onClick={()=>suppItemPanier(item.produit)}> 
+<img src={btnDelete}/></button>        </td> 
       </tr> 
     )} 
   </tbody> 
