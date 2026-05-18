@@ -3,6 +3,14 @@ import btnPlus from "../img/icons/add.png"
 import btnMoins from "../img/icons/minus.png" 
 import btnDelete from "../img/icons/delete.png" 
 export default function Cart({panier, setPanier}) { 
+    const plusQtePanier = (produit) => { 
+    const newPanier = panier.map((item) => { 
+      if(item.produit.id===produit.id)  
+        return {...item, qte: item.qte+1} 
+      return item 
+    }) 
+    setPanier(newPanier) 
+  } 
   return (
     <main>
             <div id="panier">
@@ -29,8 +37,8 @@ export default function Cart({panier, setPanier}) {
         <td className="quantite">{item.qte}</td> 
         <td className="total">{item.qte * item.produit.prix}</td> 
         <td className="action"> 
-           <button className="plus-panier"><img src={btnPlus}/></button> 
-           <button className="minus-panier"><img src={btnMoins}/></button> 
+ <button className="plus-panier" onClick={()=>plusQtePanier(item.produit)}> 
+   <img src={btnPlus}/></button>            <button className="minus-panier"><img src={btnMoins}/></button> 
            <button className="remove-panier"><img src={btnDelete}/></button> 
         </td> 
       </tr> 
