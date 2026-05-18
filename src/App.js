@@ -10,6 +10,7 @@ import SignIn from './components/SignIn';
 import SignUp from './components/SignUp';
 import Contact from './components/Contact';
 import DetailsProduit from './components/DetailsProduit';
+import CartItem from './components/CartItem';
 function App() {
  const savedPanier = localStorage.getItem('panier') 
   const [panier, setPanier] = useState(savedPanier ? JSON.parse(savedPanier) : []) 
@@ -25,6 +26,7 @@ function App() {
           <Route path='/contact' element={<Contact />}></Route> 
 <Route path='/details/:id'  
        element={<DetailsProduit panier={panier} setPanier={setPanier} />}></Route>
+       <Route path="/item" element={<CartItem panier={panier}/>}></Route>
         </Routes> 
         <Footer/> 
    </Router> 
