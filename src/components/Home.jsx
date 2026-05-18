@@ -4,7 +4,7 @@ import Footer from './Footer'
 import { produits } from "../js/stock"
 import BadgeProduit from './BadgeProduit'
 import { useState } from 'react'
-function Home() {
+function Home({panier, setPanier}) { 
  const [filter, setFilter] = useState({ 
     nom: '', 
     cat: 'Tout', 
@@ -33,9 +33,13 @@ const produitsFiltres = produits.filter((produit) => {
 
 
 
-                             produitsFiltres.map(produit1 => (
-<BadgeProduit key={produit1.id} produit={produit1} />
-                            ))
+                             produitsFiltres.map(produit => (
+ <BadgeProduit  
+      key={produit.id}  
+      produit={produit}  
+      panier={panier}  
+      setPanier={setPanier} 
+  />                            ))
                         }
                     </div>
                     <div id="produits-boutons">

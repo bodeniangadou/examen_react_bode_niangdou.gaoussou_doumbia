@@ -17,7 +17,7 @@ function App() {
    <Router> 
         <Header panier={panier} /> 
         <Routes> 
-          <Route path='/' element={<Home />}></Route> 
+<Route path='/' element={<Home panier={panier} setPanier={setPanier} />}></Route> 
           <Route path='/panier' element={<Cart />}></Route> 
           <Route path='/inscription' element={<SignUp />}></Route> 
           <Route path='/connexion' element={<SignIn />}></Route> 
