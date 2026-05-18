@@ -9,10 +9,13 @@ import SignIn from './components/SignIn';
 import SignUp from './components/SignUp';
 import Contact from './components/Contact';
 import DetailsProduit from './components/DetailsProduit';
+import { useState } from 'react';
 function App() {
+    const [panier, setPanier] = useState([]) 
+
   return (
    <Router> 
-        <Header /> 
+        <Header panier={panier} /> 
         <Routes> 
           <Route path='/' element={<Home />}></Route> 
           <Route path='/panier' element={<Cart />}></Route> 

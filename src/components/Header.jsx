@@ -2,7 +2,10 @@ import React from 'react'
 import { Link, NavLink } from 'react-router-dom' 
 
 import useimage from "../img/user.png"
-export default function Header() {
+export default function Header({panier}) { 
+    const panierQte = panier.reduce( 
+    (nbr, item) => nbr + item.qte, 0 
+  ) 
     function userMenuToggle(event) {
         const menu = document.querySelector('.menu')
         event.preventDefault()
@@ -38,8 +41,9 @@ export default function Header() {
                         <ul>
                           <li><NavLink to="/" className={({isActive}) => (isActive ? 'active' : '')}> 
     Accueil</NavLink></li> 
-<li><NavLink to="/panier" className={({isActive}) => (isActive ? 'active' : '')}> 
-    Panier (<span id="nav-panier">0</span>)</NavLink></li>
+ <li><NavLink to="/panier" className=""> 
+       Panier (<span id="nav-panier">{ panierQte }</span>)</NavLink> 
+  </li> 
                             <li><NavLink to="/contact" className="">Contact</NavLink></li>                        
                         </ul>
                     </nav>
