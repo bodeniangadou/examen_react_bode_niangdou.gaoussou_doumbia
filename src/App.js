@@ -22,8 +22,8 @@ function App() {
           <Route path='/inscription' element={<SignUp />}></Route> 
           <Route path='/connexion' element={<SignIn />}></Route> 
           <Route path='/contact' element={<Contact />}></Route> 
-          <Route path='/details/:id' element={<DetailsProduit />}></Route> 
-
+<Route path='/details/:id'  
+       element={<DetailsProduit panier={panier} setPanier={setPanier} />}></Route>
         </Routes> 
         <Footer/> 
    </Router> 
