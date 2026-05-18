@@ -1,6 +1,7 @@
 import logo from './logo.svg';
 // import './App.css';
 import Home from './components/Home';
+import { useState, useEffect } from 'react'; 
 import Header from './components/Header';
 import {Route, Routes, BrowserRouter as Router} from "react-router-dom"; 
 import Cart from './components/Cart';
@@ -9,10 +10,10 @@ import SignIn from './components/SignIn';
 import SignUp from './components/SignUp';
 import Contact from './components/Contact';
 import DetailsProduit from './components/DetailsProduit';
-import { useState } from 'react';
 function App() {
-    const [panier, setPanier] = useState([]) 
-
+ const savedPanier = localStorage.getItem('panier') 
+  const [panier, setPanier] = useState(savedPanier ? JSON.parse(savedPanier) : []) 
+  useEffect(() => {localStorage.setItem('panier', JSON.stringify(panier))}, [panier])
   return (
    <Router> 
         <Header panier={panier} /> 
