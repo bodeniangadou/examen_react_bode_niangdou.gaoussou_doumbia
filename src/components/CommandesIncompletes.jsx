@@ -59,9 +59,7 @@ export default function CommandesIncompletes() {
   }
 
   const handleProcederPaiement = (commandeId) => {
-    // Redirige vers une page de paiement ou affiche un module de paiement
-    alert(`Redirection vers la passerelle de paiement pour la commande N°${commandeId}`)
-    // Exemple : navigate(`/paiement/${commandeId}`)
+navigate(`/paiement/${commandeId}`)
   }
 
   if (!user) return <p style={{ textAlign: 'center', marginTop: '5rem' }}>Vérification...</p>
