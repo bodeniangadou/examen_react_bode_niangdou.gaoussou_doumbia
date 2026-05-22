@@ -1,38 +1,103 @@
-import React from 'react'
-import { NavLink } from 'react-router-dom'
+import React, { useState, useContext } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
+import axios from 'axios'
+import { AuthContext } from '../context/AuthContext'
+import { APP_URI } from '../conf.js'
 
-function SignUp() {
+export default function SignUp() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [erreur, setErreur] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const { login } = useContext(AuthContext)
+  const navigate = useNavigate()
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setErreur('')
+
+    if (!email || !password || !confirmPassword) {
+      setErreur('Veuillez remplir tous les champs.')
+      return
+    }
+
+    if (password !== confirmPassword) {
+      setErreur('Les mots de passe ne correspondent pas.')
+      return
+    }
+
+    setLoading(false)
+
+    try {
+      const response = await axios.post(`${APP_URI}/auth/signup`, { email, password })
+
+      if (response.data.status) {
+  
+        login(response.data.user, response.data.token)
+
+        navigate('/')
+      } else {
+        setErreur(response.data.message || "Erreur lors de l'inscription.")
+      }
+    } catch (err) {
+      setErreur(err.response?.data?.message || 'Erreur de communication avec le serveur.')
+    }
+  }
+
   return (
-    <main>
-            <div id="auth-form">
-                <h2>Inscription</h2>
-                <form method="post" action="">
-                    <div>
-                        <label HtmlFor="lo">Login:</label>
-                        <input type="text" name="lo" id="lo" />
-                    </div>
-                    <div>
-                        <label HtmlFor="mp">Mot de passe:</label>
-                        <input type="password" name="mp" id="mp" />
-                    </div>
-                    <div>
-                        <label HtmlFor="mp2">Mot de passe à nouveau:</label>
-                        <input type="password" name="mp2" id="mp2" />
-                    </div>
-                    <div>
-                        <input type="submit" value="Créer le compte" className="submit-btn" />
-                    </div>
-                    <hr />
-                    <p>
-                        Vous avez déjà un compte ? <NavLink to="/connexion">Connectez vous</NavLink>
-                    </p>
-                </form>
-            </div>
-            <div id="auth-img">
-                <img src={require("../img/auth_img.png")} />
-            </div>
-        </main>
+    <main style={{ maxWidth: '400px', margin: '4rem auto', padding: '2rem', border: '1px solid #ddd', borderRadius: '8px' }}>
+      <h2 style={{ textAlign: 'center', marginBottom: '2rem' }}>Créer un compte</h2>
+
+      {erreur && (
+        <div style={{ color: 'red', backgroundColor: '#ffe6e6', padding: '0.5rem', borderRadius: '4px', marginBottom: '1rem', textAlign: 'center' }}>
+          {erreur}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit}>
+        <div style={{ marginBottom: '1rem' }}>
+          <label style={{ display: 'block', marginBottom: '0.5rem' }}>Adresse Email :</label>
+          <input 
+            type="email" 
+            style={{ width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
+            value={email} 
+            onChange={(e) => setEmail(e.target.value)} 
+            placeholder="exemple@mail.com"
+          />
+        </div>
+
+        <div style={{ marginBottom: '1rem' }}>
+          <label style={{ display: 'block', marginBottom: '0.5rem' }}>Mot de passe :</label>
+          <input 
+            type="password" 
+            style={{ width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
+            value={password} 
+            onChange={(e) => setPassword(e.target.value)} 
+            placeholder="Minimum 6 caractères"
+          />
+        </div>
+
+        <div style={{ marginBottom: '1.5rem' }}>
+          <label style={{ display: 'block', marginBottom: '0.5rem' }}>Confirmer le mot de passe :</label>
+          <input 
+            type="password" 
+            style={{ width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
+            value={confirmPassword} 
+            onChange={(e) => setConfirmPassword(e.target.value)} 
+            placeholder="Répétez votre mot de passe"
+          />
+        </div>
+
+        <button type="submit" className="ajout-panier-btn" style={{ width: '100%', padding: '0.75rem', cursor: 'pointer' }}>
+          S'inscrire
+        </button>
+      </form>
+
+      <p style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.9rem' }}>
+        Déjà un compte ? <Link to="/connexion">Connectez-vous ici</Link>
+      </p>
+    </main>
   )
 }
-
-export default SignUp
