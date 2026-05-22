@@ -16,7 +16,7 @@ import ForgotPassword from './components/ForgotPassword';
 import axios from 'axios';
 import { AuthProvider } from './context/AuthContext';
 import Deconnexion from './components/Deconnexion';
-
+import Profil from './components/Profil';
 function App() {
   const savedPanier = localStorage.getItem('panier') 
   const [panier, setPanier] = useState(savedPanier ? JSON.parse(savedPanier) : []) 
@@ -30,6 +30,7 @@ function App() {
       <Router> 
         <Header panier={panier} /> 
         <Routes> 
+          <Route path='/profil' element={<Profil />}></Route>
           <Route path='/' element={<Home panier={panier} setPanier={setPanier} />}></Route> 
           <Route path='/panier' element={<Cart panier={panier} setPanier={setPanier} />}></Route> 
           <Route path='/inscription' element={<SignUp />}></Route> 
