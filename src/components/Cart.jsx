@@ -1,9 +1,11 @@
 import React from 'react'
 import btnPlus from "../img/icons/add.png" 
 import btnMoins from "../img/icons/minus.png" 
+import { useNavigate } from 'react-router-dom'
 import btnDelete from "../img/icons/delete.png" 
 import CartItem from './CartItem'
 export default function Cart({panier, setPanier}) { 
+    const navigate = useNavigate(); 
     const plusQtePanier = (produit) => { 
     const newPanier = panier.map((item) => { 
       if(item.produit.id===produit.id)  
@@ -29,9 +31,11 @@ setPanier(newPanier)
 const handleAlert = () => {
     alert("Une alerte !");
   };
+  
   return (
     <main>
             <div id="panier">
+
                 <table>
                     <thead>
 <tr>
@@ -60,7 +64,7 @@ const handleAlert = () => {
                 </table>
                 <div id="btns-confirmer-annuler-panier">
                     
-                    <button id="confirmer-payer">Confirmer le panier et payer</button>
+                    <button id="confirmer-payer" onClick={() => navigate('/checkout')}>Confirmer le panier et payer</button>
  <button 
   id="vider-panier" 
   onClick={() => {
