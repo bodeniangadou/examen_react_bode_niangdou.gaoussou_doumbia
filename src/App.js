@@ -37,7 +37,7 @@ function App() {
           <Route path='/forgot-password' element={<ForgotPassword />}></Route>
           <Route path='/connexion' element={<SignIn />}></Route> 
           <Route path='/signin' element={<SignIn />}></Route> 
-          
+          <Route path='/commandes-incompletes' element={<CommandesIncompletes />}></Route>
           <Route path='/deconnexion' element={<Deconnexion />}></Route>
           <Route path='/signout' element={<Deconnexion />}></Route>
 
