@@ -12,7 +12,8 @@ import Contact from './components/Contact';
 import DetailsProduit from './components/DetailsProduit';
 import CartItem from './components/CartItem';
 import Chekout from './components/Chekout';
-
+import ForgotPassword from './components/ForgotPassword';
+import axios from 'axios';
 import { AuthProvider } from './context/AuthContext';
 import Deconnexion from './components/Deconnexion';
 
@@ -32,7 +33,7 @@ function App() {
           <Route path='/' element={<Home panier={panier} setPanier={setPanier} />}></Route> 
           <Route path='/panier' element={<Cart panier={panier} setPanier={setPanier} />}></Route> 
           <Route path='/inscription' element={<SignUp />}></Route> 
-          
+          <Route path='/forgot-password' element={<ForgotPassword />}></Route>
           <Route path='/connexion' element={<SignIn />}></Route> 
           <Route path='/signin' element={<SignIn />}></Route> 
           
