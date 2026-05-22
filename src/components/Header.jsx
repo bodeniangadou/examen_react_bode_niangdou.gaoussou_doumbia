@@ -30,7 +30,7 @@ export default function Header({ panier }) {
             <div id="user">
               <div className="profile" onClick={userMenuToggle}>
                 <h3>
-                  {user ? (user.username || user.nom) : 'Username'}
+                  {user ? (user.username || user.nom) : 'Non connecté'}
                   <br />
                   <span>{user ? 'Connecté' : 'Non connecté'}</span>
                 </h3>
