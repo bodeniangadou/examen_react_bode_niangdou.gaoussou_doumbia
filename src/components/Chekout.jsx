@@ -1,9 +1,165 @@
-import React from 'react'
+import React, { useState, useContext, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import axios from 'axios'
+import { AuthContext } from '../context/AuthContext'
+import { APP_URI } from '../conf.js'
 
-function Chekout() {
+export default function Checkout({ panier, setPanier }) {
+  const { user } = useContext(AuthContext)
+  const navigate = useNavigate()
+
+  // États pour la livraison et le paiement
+  const [adresseLivraison, setAdresseLivraison] = useState('')
+  const [telephone, setTelephone] = useState('')
+  const [modePaiement, setModePaiement] = useState('Orange Money')
+  const [erreur, setErreur] = useState('')
+  const [succes, setSucces] = useState('')
+
+  // 1. Protection de la route : si pas connecté, redirection immédiate vers /connexion
+  useEffect(() => {
+    if (!user) {
+      navigate('/connexion?next=/checkout')
+    } else {
+      setAdresseLivraison(user.adresse_livraison || '')
+      setTelephone(user.telephone || '')
+    }
+  }, [user, navigate])
+
+  // Calculs pour le récapitulatif de la commande
+  const totalArticles = panier.reduce((acc, item) => acc + item.qte, 0)
+  const totalPrix = panier.reduce((acc, item) => acc + (item.prix * item.qte), 0)
+
+  const handleValiderCommande = async (e) => {
+    e.preventDefault()
+    setErreur('')
+    setSucces('')
+
+    if (panier.length === 0) {
+      setErreur('Votre panier est vide. Impossible de passer une commande.')
+      return
+    }
+
+    if (!adresseLivraison || !telephone) {
+      setErreur('Veuillez renseigner vos informations de livraison et de contact.')
+      return
+    }
+
+    try {
+      const token = localStorage.getItem('eshop_token')
+      
+      // Construction des données à envoyer au backend (Commande + Détails)
+      const dataCommande = {
+        adresse_livraison: adresseLivraison,
+        telephone: telephone,
+        mode_paiement: modePaiement,
+        total: totalPrix,
+        articles: panier.map(item => ({
+          produit_id: item.id,
+          quantite: item.qte,
+          prix_unitaire: item.prix
+        }))
+      }
+
+      const response = await axios.post(
+        `${APP_URI}/orders/create`, 
+        dataCommande,
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+
+      if (response.data.status) {
+        setSucces('Commande enregistrée avec succès !')
+        setPanier([]) // On vide le panier après le succès
+        setTimeout(() => {
+          navigate('/') // Redirection vers l'accueil
+        }, 3000)
+      } else {
+        setErreur(response.data.message || 'Erreur lors de la validation.')
+      }
+    } catch (err) {
+      setErreur(err.response?.data?.message || 'Erreur lors de la création de la commande sur le serveur.')
+    }
+  }
+
+  if (!user) return <p style={{ textAlign: 'center', marginTop: '5rem' }}>Vérification de l'authentification...</p>
+
   return (
-    <h1>Page de paiement</h1>
+    <main style={{ maxWidth: '1000px', margin: '3rem auto', padding: '0 2rem' }}>
+      <h2 style={{ textAlign: 'center', marginBottom: '2rem' }}>Confirmation de votre commande</h2>
+
+      {erreur && <div style={{ color: 'red', backgroundColor: '#ffe6e6', padding: '0.8rem', borderRadius: '4px', marginBottom: '1.5rem', textAlign: 'center' }}>{erreur}</div>}
+      {succes && <div style={{ color: 'green', backgroundColor: '#e6ffe6', padding: '0.8rem', borderRadius: '4px', marginBottom: '1.5rem', textAlign: 'center' }}>{succes}</div>}
+
+      {/* Conteneur principal en Flexbox pour faire le Gauche / Droite demandé */}
+      <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
+        
+        {/* COLONNE GAUCHE : Informations de livraison */}
+        <div style={{ flex: '1', minWidth: '300px', padding: '1.5rem', border: '1px solid #ddd', borderRadius: '8px' }}>
+          <h3 style={{ borderBottom: '1px solid #eee', paddingBottom: '0.5rem', marginBottom: '1rem' }}>1. Informations de livraison</h3>
+          <form onSubmit={handleValiderCommande}>
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Adresse complète de livraison :</label>
+              <textarea 
+                rows="4"
+                style={{ width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
+                value={adresseLivraison}
+                onChange={(e) => setAdresseLivraison(e.target.value)}
+                placeholder="Ex: Niamakoro, près du marché, Bamako, Mali"
+              />
+            </div>
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Numéro de téléphone pour la livraison :</label>
+              <input 
+                type="tel"
+                style={{ width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
+                value={telephone}
+                onChange={(e) => setTelephone(e.target.value)}
+                placeholder="Ex: +223 70 00 00 00"
+              />
+            </div>
+          </form>
+        </div>
+
+        {/* COLONNE DROITE : Paiement et Récapitulatif */}
+        <div style={{ flex: '1', minWidth: '300px', padding: '1.5rem', border: '1px solid #ddd', borderRadius: '8px', backgroundColor: '#fafafa' }}>
+          <h3 style={{ borderBottom: '1px solid #eee', paddingBottom: '0.5rem', marginBottom: '1rem' }}>2. Mode de paiement &amp; Récapitulatif</h3>
+          
+          {/* Choix du paiement */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Choisir le mode de paiement :</label>
+            <select 
+              style={{ width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc', backgroundColor: '#fff' }}
+              value={modePaiement}
+              onChange={(e) => setModePaiement(e.target.value)}
+            >
+              <option value="Orange Money">Orange Money</option>
+              <option value="Moov Money">Moov Money</option>
+              <option value="Wave">Wave</option>
+              <option value="Paiement à la livraison">Paiement à la livraison</option>
+            </select>
+          </div>
+
+          {/* Tableau Récapitulatif */}
+          <div style={{ border: '1px solid #eee', borderRadius: '4px', padding: '1rem', backgroundColor: '#fff', marginBottom: '1.5rem' }}>
+            <p style={{ display: 'flex', justifyContent: 'space-between', margin: '0.5rem 0' }}>
+              <span>Nombre total de produits :</span>
+              <strong>{totalArticles}</strong>
+            </p>
+            <p style={{ display: 'flex', justifyContent: 'space-between', margin: '0.5rem 0', fontSize: '1.2rem', color: '#d32f2f' }}>
+              <span>Total à payer :</span>
+              <strong>{totalPrix.toLocaleString()} FCFA</strong>
+            </p>
+          </div>
+
+          <button 
+            onClick={handleValiderCommande}
+            className="ajout-panier-btn" 
+            style={{ width: '100%', padding: '1rem', fontSize: '1rem', fontWeight: 'bold', cursor: 'pointer' }}
+          >
+            Confirmer et commander
+          </button>
+        </div>
+
+      </div>
+    </main>
   )
 }
-
-export default Chekout

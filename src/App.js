@@ -43,8 +43,7 @@ function App() {
 
           <Route path='/contact' element={<Contact />}></Route> 
           <Route path='/details/:id' element={<DetailsProduit panier={panier} setPanier={setPanier} />}></Route>
-          <Route path="/checkout" element={<Chekout />}></Route>
-        </Routes> 
+<Route path='/checkout' element={<Checkout panier={panier} setPanier={setPanier} />}></Route>        </Routes> 
         <Footer/> 
       </Router> 
     </AuthProvider>
