@@ -1,0 +1,32 @@
+import logo from './logo.svg';
+// import './App.css';
+import Home from './components/Home';
+import Header from './components/Header';
+import {Route, Routes, BrowserRouter as Router} from "react-router-dom"; 
+import Cart from './components/Cart';
+import Footer from './components/Footer';
+import SignIn from './components/SignIn';
+import SignUp from './components/SignUp';
+import Contact from './components/Contact';
+import DetailsProduit from './components/DetailsProduit';
+function App() {
+    const [panier, setPanier] = useState([]) 
+
+  return (
+   <Router> 
+        <Header /> 
+        <Routes> 
+          <Route path='/' element={<Home />}></Route> 
+          <Route path='/panier' element={<Cart />}></Route> 
+          <Route path='/inscription' element={<SignUp />}></Route> 
+          <Route path='/connexion' element={<SignIn />}></Route> 
+          <Route path='/contact' element={<Contact />}></Route> 
+          <Route path='/details/:id' element={<DetailsProduit />}></Route> 
+
+        </Routes> 
+        <Footer/> 
+   </Router> 
+  );
+}
+
+export default App;

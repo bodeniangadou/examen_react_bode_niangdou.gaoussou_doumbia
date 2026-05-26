@@ -1,0 +1,21 @@
+import logo from './logo.svg';
+// import './App.css';
+import Home from './components/Home';
+import Header from './components/Header';
+import {Route, Routes, BrowserRouter as Router} from "react-router-dom"; 
+import Cart from './components/Cart';
+import Footer from './components/Footer';
+function App() {
+  return (
+   <Router> 
+        <Header /> 
+        <Routes> 
+          <Route path='/' element={<Home />}></Route> 
+          <Route path='/cart' element={<Cart />}></Route> 
+        </Routes> 
+        <Footer /> 
+  </Router> 
+  );
+}
+
+export default App;
