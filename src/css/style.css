@@ -10,12 +10,26 @@
 }
 
 body {
-    /* background: url('fond_jaune.png'); */
     background: #f2f2f2;
     padding-left: 5%;
     padding-right: 5%;
     font-family: 'Trebuchet MS', Arial, sans-serif;
     color: #181818;
+    
+    /* 🌟 AJOUT : On prépare le body à étirer son contenu verticalement */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+}
+
+main {
+    display: flex;
+    margin-bottom: 10px;
+    
+    /* 🌟 AJOUT : Permet au main de pousser le footer tout en bas et d'occuper tout l'espace disponible */
+    flex: 1;
+    width: 100%;
 }
 
 header {
@@ -46,11 +60,6 @@ nav {
 #header-banniere {
     padding-top: 10px;
     text-align: center;
-}
-
-main {
-    display: flex;
-    margin-bottom: 10px;
 }
 
 aside {
@@ -662,4 +671,288 @@ nav li{
 #auth-form p {
     text-align: center;
     padding-top: 15px;
+}
+/* ==========================================================================
+   PAGE : COMMANDES INCOMPLÈTES (ACCORDÉON / TABLEAU)
+   ========================================================================== */
+
+.container-commandes {
+  max-width: 900px;
+  margin: 4rem auto;
+  padding: 0 2rem;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+}
+
+.container-commandes h2 {
+  text-align: center;
+  color: #222;
+  margin-bottom: 0.5rem;
+}
+
+.description-aide {
+  text-align: center;
+  color: #666;
+  font-size: 0.95rem;
+  margin-bottom: 2rem;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+}
+
+.table-commandes {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  background-color: #fff;
+}
+
+.table-commandes th {
+  background-color: #f8f9fa;
+  color: #444;
+  padding: 1.2rem 1rem;
+  font-weight: 600;
+  border-bottom: 2px solid #eef2f5;
+}
+
+.table-commandes td {
+  padding: 1.2rem 1rem;
+  color: #333;
+}
+
+.ligne-principale {
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.ligne-principale:hover {
+  background-color: #f4f7fa;
+}
+
+.ligne-principale.active {
+  background-color: #f1f5f9;
+}
+
+.cmd-num {
+  color: #0066cc;
+  font-weight: bold;
+}
+
+.cmd-total {
+  font-weight: bold;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.btn-details {
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-details:hover {
+  background-color: #eee;
+}
+
+/* PANIER DÉROULANT (CONTENU) */
+.ligne-details {
+  background-color: #fdfdfd;
+}
+
+.panier-deroulant {
+  padding: 0.5rem 1.5rem 1.5rem 1.5rem;
+  animation: slideDown 0.2s ease-out;
+}
+
+.panier-deroulant h4 {
+  margin: 0 0 1rem 0;
+  color: #444;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.liste-articles {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+}
+
+.article-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 0;
+  border-bottom: 1px dotted #eee;
+}
+
+.article-item:last-child {
+  border-bottom: none;
+}
+
+.nom-produit {
+  font-weight: 500;
+  color: #222;
+}
+
+.details-calcul {
+  color: #777;
+  margin-left: 0.8rem;
+}
+
+.prix-total-article {
+  color: #333;
+}
+
+/* FOOTER PANIER DÉROULÉ */
+.panier-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #eee;
+}
+
+.total-box span {
+  color: #666;
+  font-size: 1rem;
+}
+
+.montant-final {
+  font-size: 1.3rem;
+  color: #d32f2f;
+  margin-left: 0.5rem;
+}
+
+
+
+
+.container-paiement {
+  max-width: 600px;
+  margin: 4rem auto;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  font-family: 'Segoe UI', Roboto, sans-serif;
+}
+
+.container-paiement h2 {
+  text-align: center;
+  margin-bottom: 0.25rem;
+  color: #222;
+}
+
+.cmd-reference {
+  text-align: center;
+  color: #0066cc;
+  font-weight: 600;
+  margin-bottom: 2rem;
+}
+
+.paiement-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.choix-methode {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.choix-methode label {
+  font-weight: 600;
+  color: #444;
+}
+
+.choix-methode select {
+  padding: 0.8rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  background-color: #fafafa;
+  cursor: pointer;
+}
+
+.form-paiement {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-group label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.form-group input {
+  padding: 0.8rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+  border-color: #007bff;
+  outline: none;
+}
+
+
+
+.alerte-erreur {
+  background-color: #fce8e6;
+  color: #c5221f;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid #c5221f;
+  font-weight: 500;
+}
+
+.alerte-succes {
+  background-color: #e6f4ea;
+  color: #137333;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid #137333;
+  font-weight: 500;
+}
+
+.chargement {
+  text-align: center;
+  margin-top: 6rem;
+  font-size: 1.2rem;
+  color: #666;
+  font-style: italic;
+}
+
+/* Animation douce pour le déploiement du panier */
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
 }

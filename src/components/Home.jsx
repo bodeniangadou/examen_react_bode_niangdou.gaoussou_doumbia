@@ -26,11 +26,9 @@ function Home({ panier, setPanier }) {
     setFilter({ ...filter, [name]: value }) 
   }
 
-  if (error) return <div style={{ textAlign: 'center', padding: '2rem', color: 'red' }}>Erreur de connexion au serveur backend.</div>
   if (!data) return <div style={{ textAlign: 'center', padding: '2rem' }}>Chargement des produits en cours...</div>
 
   const produits = data
-
   const produitsFiltres = produits.filter((produit) => { 
     const nomMatch = produit.nom.toLowerCase().includes(filter.nom.toLowerCase()) 
     const catMatch = filter.cat === 'Tout' || produit.categorie === filter.cat 

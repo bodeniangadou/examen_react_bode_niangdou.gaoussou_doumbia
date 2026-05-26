@@ -1,11 +1,10 @@
-import React, { useContext } from 'react' // 1. On ajoute useContext ici
+import React, { useContext } from 'react' 
 import { Link, NavLink } from 'react-router-dom' 
-import { AuthContext } from '../context/AuthContext' // 2. On importe le contexte
+import { AuthContext } from '../context/AuthContext' 
 
 import useimage from "../img/user.png"
 
 export default function Header({ panier }) { 
-  // 3. On extrait l'utilisateur connecté depuis la mémoire globale
   const { user } = useContext(AuthContext)
 
   const panierQte = panier.reduce( 
@@ -35,8 +34,10 @@ export default function Header({ panier }) {
                   <span>{user ? 'Connecté' : 'Non connecté'}</span>
                 </h3>
                 <div className="imgBx">
-                  <img src={useimage} alt="User profile" />
-                </div>
+<img 
+  src={user?.avatar && user.avatar.trim() !== "" ? user.avatar : useimage} 
+  alt="User profile" 
+/></div>
               </div>
               <div className="menu">
                 <ul>
@@ -50,7 +51,7 @@ export default function Header({ panier }) {
                   {user && (
                     <>
                       <li><NavLink to="/profil"><ion-icon name="person-outline"></ion-icon>Mon Profil</NavLink></li>
-                      <li><NavLink to="/commandes"><ion-icon name="cart-outline"></ion-icon>Mes commandes</NavLink></li>
+                      <li><NavLink to="/commandes-incompletes"><ion-icon name="cart-outline"></ion-icon>Mes commandes</NavLink></li>
                       <li><NavLink to="/deconnexion"><ion-icon name="log-out-outline"></ion-icon>Déconnexion</NavLink></li>
                     </>
                   )}

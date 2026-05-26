@@ -80,6 +80,16 @@ type="text"
         <button type="submit" className="ajout-panier-btn" style={{ width: '100%', padding: '0.75rem', cursor: 'pointer' }}>
           Se connecter
         </button>
+        <div style={{ marginTop: '1.2rem', textAlign: 'center' }}>
+          <Link 
+            to="/forgot-password" 
+            style={{ fontSize: '0.9rem', color: '#007bff', textDecoration: 'none', fontWeight: '500' }}
+            onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
+            onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
+          >
+            Mot de passe oublié ?
+          </Link>
+        </div>
       </form>
     </main>
   )

@@ -15,19 +15,24 @@ export default function Checkout({ panier, setPanier }) {
   const [erreur, setErreur] = useState('')
   const [succes, setSucces] = useState('')
 
-  // 1. Protection de la route : si pas connecté, redirection immédiate vers /connexion
+  // 1. Protection de la route et pré-remplissage des données de l'utilisateur
   useEffect(() => {
     if (!user) {
       navigate('/connexion?next=/checkout')
     } else {
-      setAdresseLivraison(user.adresse_livraison || '')
-      setTelephone(user.telephone || '')
+      setAdresseLivraison(user.Adresse || '')
+      setTelephone(user.tel || '')
     }
   }, [user, navigate])
 
   // Calculs pour le récapitulatif de la commande
-  const totalArticles = panier.reduce((acc, item) => acc + item.qte, 0)
-  const totalPrix = panier.reduce((acc, item) => acc + (item.prix * item.qte), 0)
+  const totalArticles = panier.reduce((acc, item) => acc + Number(item.qte || 0), 0)
+  const totalPrix = panier.reduce((acc, item) => {
+    // On va chercher le prix à l'intérieur du sous-objet produit
+    const prix = parseFloat(item.produit?.prix || 0)
+    const quantite = Number(item.qte || 0)
+    return acc + (prix * quantite)
+  }, 0)
 
   const handleValiderCommande = async (e) => {
     e.preventDefault()
@@ -47,19 +52,18 @@ export default function Checkout({ panier, setPanier }) {
     try {
       const token = localStorage.getItem('eshop_token')
       
-      // Construction des données à envoyer au backend (Commande + Détails)
+      // 🚀 Formatage corrigé : on extrait bien l'id et le prix depuis item.produit
       const dataCommande = {
-        adresse_livraison: adresseLivraison,
-        telephone: telephone,
-        mode_paiement: modePaiement,
+        userId: Number(user.id),
         total: totalPrix,
-        articles: panier.map(item => ({
-          produit_id: item.id,
-          quantite: item.qte,
-          prix_unitaire: item.prix
+        panier: panier.map(item => ({
+          id: Number(item.produit?.id || item.id),          
+          quantite: Number(item.qte || 1), 
+          prix: parseFloat(item.produit?.prix || 0)
         }))
       }
 
+      // Envoi de la requête vers ton routeur de commandes backend
       const response = await axios.post(
         `${APP_URI}/orders/create`, 
         dataCommande,
@@ -67,10 +71,10 @@ export default function Checkout({ panier, setPanier }) {
       )
 
       if (response.data.status) {
-        setSucces('Commande enregistrée avec succès !')
+        setSucces('🎉 Commande enregistrée avec succès dans MySQL !')
         setPanier([]) // On vide le panier après le succès
         setTimeout(() => {
-          navigate('/') // Redirection vers l'accueil
+          navigate('/') // Redirection vers l'accueil ou historique
         }, 3000)
       } else {
         setErreur(response.data.message || 'Erreur lors de la validation.')
@@ -89,7 +93,7 @@ export default function Checkout({ panier, setPanier }) {
       {erreur && <div style={{ color: 'red', backgroundColor: '#ffe6e6', padding: '0.8rem', borderRadius: '4px', marginBottom: '1.5rem', textAlign: 'center' }}>{erreur}</div>}
       {succes && <div style={{ color: 'green', backgroundColor: '#e6ffe6', padding: '0.8rem', borderRadius: '4px', marginBottom: '1.5rem', textAlign: 'center' }}>{succes}</div>}
 
-      {/* Conteneur principal en Flexbox pour faire le Gauche / Droite demandé */}
+      {/* Conteneur principal en Flexbox (Gauche / Droite demandé par le TP) */}
       <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
         
         {/* COLONNE GAUCHE : Informations de livraison */}
@@ -152,8 +156,17 @@ export default function Checkout({ panier, setPanier }) {
 
           <button 
             onClick={handleValiderCommande}
-            className="ajout-panier-btn" 
-            style={{ width: '100%', padding: '1rem', fontSize: '1rem', fontWeight: 'bold', cursor: 'pointer' }}
+            style={{ 
+              width: '100%', 
+              padding: '1rem', 
+              fontSize: '1rem', 
+              fontWeight: 'bold', 
+              cursor: 'pointer',
+              backgroundColor: '#28a745',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '4px'
+            }}
           >
             Confirmer et commander
           </button>

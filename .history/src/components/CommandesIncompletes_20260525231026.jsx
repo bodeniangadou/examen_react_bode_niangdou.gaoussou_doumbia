@@ -1,0 +1,1 @@
+router.get('/orders/abandoned/:userId', getCommandesAbandonnees);

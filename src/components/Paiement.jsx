@@ -1,127 +1,227 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import axios from 'axios'
+import { AuthContext } from '../context/AuthContext'
 import { APP_URI } from '../conf.js'
 
-export default function Paiement() {
+import { loadStripe } from '@stripe/stripe-js'
+import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js'
+
+const stripePromise = loadStripe('pk_test_51TbJWKPmC8ABhObl0bYEcixnLHqYAmaCfsFydiVqKdDKsPtWY9wzpY6pxOeL8Rem9UwUvkKIFwXoP1uGvkCzRZBQ00yRgGz27C');
+
+function FormulairePaiement() {
   const { commandeId } = useParams()
+  const { user } = useContext(AuthContext)
   const navigate = useNavigate()
 
-  const [numeroTel, setNumeroTel] = useState('')
+  const stripe = useStripe()
+  const elements = useElements()
+
+  const [chargement, setChargement] = useState(false)
+  const [chargementPage, setChargementPage] = useState(true) 
+  const [methode, setMethode] = useState('Orange Money')
+  const [numeroTelephone, setNumeroTelephone] = useState('')
   const [codeOTP, setCodeOTP] = useState('')
-  const [modeChoisi, setModeChoisi] = useState('Orange Money')
-  const [loading, setLoading] = useState(false)
   const [erreur, setErreur] = useState('')
   const [succes, setSucces] = useState('')
+
+  useEffect(() => {
+    if (!user) {
+      navigate(`/connexion?next=/paiement/${commandeId}`)
+      return
+    }
+
+   const verifierStatutCommande = async () => {
+      try {
+        const token = localStorage.getItem('eshop_token')
+        const response = await axios.get(`${APP_URI}/orders/${commandeId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+
+        if (response.data.status && response.data.commande.status === 'PAYE') {
+          setErreur("⚠️ Sécurité : Cette commande a déjà été payée ! Accès refusé.")
+          setTimeout(() => navigate('/profil'), 3000)
+        } else {
+          setChargementPage(false) 
+        }
+      } catch (err) {
+        console.warn("Erreur API ou commande introuvable en BDD.");
+
+      
+        setErreur(" Accès Interdit : Commande invalide, introuvable ou déjà traitée.");
+        setTimeout(() => navigate('/commandes-incompletes'), 3000);
+      }
+    }
+
+    verifierStatutCommande()
+  }, [user, navigate, commandeId])
 
   const handlePayer = async (e) => {
     e.preventDefault()
     setErreur('')
     setSucces('')
+    setChargement(true)
 
-    if (!numeroTel) {
-      setErreur('Veuillez saisir votre numéro de téléphone mobile.')
+    if ((methode === 'Orange Money' || methode === 'Moov Money' || methode === 'Wave') && !numeroTelephone) {
+      setErreur('Veuillez entrer votre numéro de téléphone mobile.')
+      setChargement(false)
       return
     }
-
-    // Si Orange Money, le code OTP est souvent obligatoire au Mali (#144#77#)
-    if (modeChoisi === 'Orange Money' && !codeOTP) {
-      setErreur('Veuillez générer et saisir votre code OTP Orange Money.')
-      return
-    }
-
-    setLoading(true)
 
     try {
       const token = localStorage.getItem('eshop_token')
-      
-      // Envoi de la transaction au backend
-      const response = await axios.post(
-        `${APP_URI}/payments/process`, 
-        { commandeId, numeroTel, codeOTP, modeChoisi },
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
 
-      if (response.data.status) {
-        setSucces('Paiement reçu avec succès ! Votre commande est en cours de préparation.')
-        setTimeout(() => {
-          navigate('/') // Retour à l'accueil
-        }, 3500)
-      } else {
-        setErreur(response.data.message || 'Le paiement a été rejeté par l\'opérateur.')
+      if (methode === 'Carte Bancaire') {
+        if (!stripe || !elements) {
+          setErreur("Stripe n'est pas encore prêt. Veuillez réessayer.")
+          setChargement(false)
+          return
+        }
+
+        const montantSimulation = 5000; 
+
+        const resIntent = await axios.post(`${APP_URI}/orders/create-payment-intent`, 
+          { montant: montantSimulation },
+          { headers: { Authorization: `Bearer ${token}` } }
+        )
+
+        const clientSecret = resIntent.data.clientSecret
+
+        const resultatStripe = await stripe.confirmCardPayment(clientSecret, {
+          payment_method: {
+            card: elements.getElement(CardElement),
+          },
+        })
+
+        if (resultatStripe.error) {
+          throw new Error(resultatStripe.error.message)
+        }
+
+        if (resultatStripe.paymentIntent.status === 'succeeded') {
+          const response = await axios.put(`${APP_URI}/orders/pay/${commandeId}`,
+            { modePaiement: 'Carte Bancaire (Stripe)' },
+            { headers: { Authorization: `Bearer ${token}` } }
+          )
+
+          if (response.data.status) {
+            setSucces(`🎉 Paiement par Carte validé avec succès !`)
+            setTimeout(() => navigate('/profil'), 3000)
+          }
+        }
+      } 
+      else {
+        const details = { numeroTelephone, codeOTP }
+        const response = await axios.put(
+          `${APP_URI}/orders/pay/${commandeId}`,
+          { modePaiement: methode, detailsPaiement: details },
+          { headers: { Authorization: `Bearer ${token}` } }
+        )
+
+        if (response.data.status) {
+          setSucces(`🎉 ${response.data.message}`)
+          setTimeout(() => navigate('/profil'), 3000)
+        } else {
+          setErreur(response.data.message || 'Le paiement a échoué.')
+        }
       }
+
     } catch (err) {
-      // Simulation visuelle positive pour le frontend si le serveur n'est pas encore codé
-      setSucces(`Succès ! Paiement de la commande #${commandeId} validé via ${modeChoisi}.`);
-      setTimeout(() => {
-        navigate('/')
-      }, 3500)
+      setErreur(err.message || err.response?.data?.message || 'Erreur lors de la communication avec la passerelle.');
     } finally {
-      setLoading(false)
+      setChargement(false)
     }
   }
 
+  if (!user) return <p className="chargement">Vérification de session...</p>
+  if (chargementPage) return <p className="chargement" style={{ textAlign: 'center', marginTop: '5rem' }}>Vérification de la commande... 🛡️</p>
+
   return (
-    <main style={{ maxWidth: '450px', margin: '4rem auto', padding: '2rem', border: '1px solid #ddd', borderRadius: '8px', backgroundColor: '#fff' }}>
-      <h2 style={{ textAlign: 'center', marginBottom: '1.5rem' }}>Passerelle de Paiement</h2>
-      <p style={{ textAlign: 'center', color: '#666', marginBottom: '1.5rem' }}>
-        Règlement sécurisé de la commande <strong style={{ color: '#0066cc' }}>#{commandeId}</strong>
-      </p>
+    <main className="container-paiement">
+      <h2>Finalisation du Paiement</h2>
+      <p className="cmd-reference">Règlement de la commande N° #{commandeId}</p>
 
-      {erreur && <div style={{ color: 'red', backgroundColor: '#ffe6e6', padding: '0.6rem', borderRadius: '4px', marginBottom: '1rem', textAlign: 'center' }}>{erreur}</div>}
-      {succes && <div style={{ color: 'green', backgroundColor: '#e6ffe6', padding: '0.6rem', borderRadius: '4px', marginBottom: '1rem', textAlign: 'center' }}>{succes}</div>}
+      {erreur && <div className="alerte-erreur">{erreur}</div>}
+      {succes && <div className="alerte-succes">{succes}</div>}
 
-      <form onSubmit={handlePayer}>
-        {/* Sélection de l'opérateur local */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Sélectionnez votre moyen de paiement :</label>
-          <select 
-            style={{ width: '100%', padding: '0.6rem', borderRadius: '4px', border: '1px solid #ccc' }}
-            value={modeChoisi}
-            onChange={(e) => setModeChoisi(e.target.value)}
-          >
-            <option value="Orange Money">Orange Money Mali</option>
-            <option value="Moov Money">Moov Money Malitel</option>
-            <option value="Wave">Wave Mali</option>
+      <div className="paiement-wrapper">
+        <div className="choix-methode">
+          <label>Sélectionnez votre moyen de paiement :</label>
+          <select value={methode} onChange={(e) => setMethode(e.target.value)}>
+            <option value="Orange Money">Orange Money 🇲🇱</option>
+            <option value="Moov Money">Moov Money 🇲🇱</option>
+            <option value="Wave">Wave </option>
+            <option value="Carte Bancaire">Stripe/Visa</option>
           </select>
         </div>
 
-        {/* Saisie du numéro */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Numéro de téléphone :</label>
-          <input 
-            type="tel"
-            style={{ width: '100%', padding: '0.6rem', borderRadius: '4px', border: '1px solid #ccc' }}
-            value={numeroTel}
-            onChange={(e) => setNumeroTel(e.target.value)}
-            placeholder="Ex: 7xxxxxxx"
-          />
-        </div>
+        <form onSubmit={handlePayer} className="form-paiement">
+          
+          {methode !== 'Carte Bancaire' ? (
+            <div className="champs-mobiles">
+              <div className="form-group">
+                <label>Numéro de téléphone {methode} :</label>
+                <input 
+                  type="tel" 
+                  placeholder="Ex: 70000000" 
+                  value={numeroTelephone}
+                  onChange={(e) => setNumeroTelephone(e.target.value)}
+                />
+              </div>
+              {methode === 'Orange Money' && (
+                <div className="form-group">
+                  <label>Code OTP (Composez le #144#7# pour l'obtenir) :</label>
+                  <input 
+                    type="password" 
+                    placeholder="Ex: 123456" 
+                    value={codeOTP}
+                    onChange={(e) => setCodeOTP(e.target.value)}
+                  />
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="champs-carte">
+              <div className="form-group" style={{ padding: '1rem', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: '#fff' }}>
+                <strong style={{ color: '#4f46e5' }}> Données de test  :</strong><br />
+                • Numéro : <code style={{ backgroundColor: '#f1f5f9', padding: '2px 4px', borderRadius: '3px' }}>4242 4242 4242 4242</code><br />
+                • Exp : <code style={{ backgroundColor: '#f1f5f9', padding: '2px 4px', borderRadius: '3px' }}>12/28</code><br />
+                • CVC : <code style={{ backgroundColor: '#f1f5f9', padding: '2px 4px', borderRadius: '3px' }}>123</code><br />
+                • Code Postal : <code style={{ backgroundColor: '#f1f5f9', padding: '2px 4px', borderRadius: '3px' }}>99999</code>
+                
+                <label style={{ marginBottom: '0.5rem', marginTop: '1rem', display: 'block' }}>Informations de votre carte :</label>
+                <CardElement 
+                  options={{
+                    style: {
+                      base: {
+                        fontSize: '16px',
+                        color: '#424770',
+                        '::placeholder': { color: '#aab7c4' },
+                      },
+                      invalid: { color: '#9e2146' },
+                    },
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
-        {/* Saisie du code OTP (Conditionnel pour Orange Money) */}
-        {modeChoisi === 'Orange Money' && (
-          <div style={{ marginBottom: '1.5rem', padding: '0.8rem', backgroundColor: '#fff8e1', borderRadius: '4px', border: '1px solid #ffe082' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Code OTP :</label>
-            <input 
-              type="text"
-              style={{ width: '100%', padding: '0.6rem', borderRadius: '4px', border: '1px solid #ccc', marginBottom: '0.5rem' }}
-              value={codeOTP}
-              onChange={(e) => setCodeOTP(e.target.value)}
-              placeholder="Entrez le code reçu"
-            />
-            <small style={{ color: '#b78103' }}>Tapez <strong>#144#77#</strong> sur votre téléphone pour générer le code d'autorisation.</small>
-          </div>
-        )}
-
-        <button 
-          type="submit" 
-          className="ajout-panier-btn"
-          style={{ width: '100%', padding: '1rem', fontSize: '1rem', fontWeight: 'bold', cursor: loading ? 'not-allowed' : 'pointer' }}
-          disabled={loading}
-        >
-          {loading ? 'Traitement en cours...' : `Confirmer le paiement via ${modeChoisi}`}
-        </button>
-      </form>
+          <button 
+            type="submit" 
+            className="ajout-panier-btn" 
+            disabled={chargement}
+          >
+            {chargement ? 'Traitement en cours... ' : `Confirmer le paiement de la commande`}
+          </button>
+        </form>
+      </div>
     </main>
+  )
+}
+
+export default function Paiement() {
+  return (
+    <Elements stripe={stripePromise}>
+      <FormulairePaiement />
+    </Elements>
   )
 }

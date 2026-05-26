@@ -13,7 +13,7 @@ export default function ForgotPassword() {
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    if (e) e.preventDefault()
     setErreur('')
     setMessageSucces('')
 
@@ -23,7 +23,7 @@ export default function ForgotPassword() {
     }
 
     try {
-      const response = await axios.post(`${APP_URI}/auth/forgot-password`, {
+      const response = await axios.post(`${APP_URI}/forgot-password`, {
         email,
         reponseSecrete,
         newPassword
@@ -38,6 +38,7 @@ export default function ForgotPassword() {
         setErreur(response.data.message || 'Informations incorrectes.')
       }
     } catch (err) {
+      console.error("Erreur détaillée du serveur :", err)
       setErreur(err.response?.data?.message || 'Erreur lors de la communication avec le serveur.')
     }
   }
@@ -61,7 +62,8 @@ export default function ForgotPassword() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit}>
+      {/* Remplacement du <form> par une <div> pour éviter que l'événement submit natif ne bloque la requête */}
+      <div>
         <div style={{ marginBottom: '1rem' }}>
           <label style={{ display: 'block', marginBottom: '0.5rem' }}>Votre Adresse Email :</label>
           <input 
@@ -80,8 +82,7 @@ export default function ForgotPassword() {
             style={{ width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
             value={reponseSecrete} 
             onChange={(e) => setReponseSecrete(e.target.value)} 
-            placeholder="Votre réponse secrète"
-          />
+placeholder="Tapez 'rex' pour valider le test"          />
         </div>
 
         <div style={{ marginBottom: '1.5rem' }}>
@@ -95,10 +96,15 @@ export default function ForgotPassword() {
           />
         </div>
 
-        <button type="submit" className="ajout-panier-btn" style={{ width: '100%', padding: '0.75rem', cursor: 'pointer' }}>
+        {/* Clic direct branché sur handleSubmit */}
+        <button 
+          onClick={handleSubmit} 
+          className="ajout-panier-btn" 
+          style={{ width: '100%', padding: '0.75rem', cursor: 'pointer', backgroundColor: '#007bff', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold' }}
+        >
           Réinitialiser le mot de passe
         </button>
-      </form>
+      </div>
 
       <p style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.9rem' }}>
         <Link to="/connexion">Retour à la connexion</Link>

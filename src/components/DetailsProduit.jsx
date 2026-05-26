@@ -36,11 +36,11 @@ function DetailsProduit({ panier, setPanier }) {
 
   if (data === null) {
     return (
-      <main style={{ textAlign: 'center', padding: '4rem 2rem' }}>
-        <h2>404 - Produit introuvable</h2>
+      <div >
+        <h2>404 - Produit introuvable</h2> 
         <p style={{ margin: '1.5rem 0', color: '#666' }}>Désolé, ce produit n'existe pas dans notre base de données.</p>
         <Link className="like-btn" to='/'>Retour à l'accueil</Link>
-      </main>
+      </div>
     )
   }
 

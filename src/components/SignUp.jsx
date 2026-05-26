@@ -28,26 +28,28 @@ export default function SignUp() {
       return
     }
 
-    setLoading(false)
+    setLoading(true)
 
     try {
+     
       const response = await axios.post(`${APP_URI}/auth/signup`, { email, password })
 
       if (response.data.status) {
-  
+        
         login(response.data.user, response.data.token)
-
         navigate('/')
       } else {
         setErreur(response.data.message || "Erreur lors de l'inscription.")
       }
     } catch (err) {
-      setErreur(err.response?.data?.message || 'Erreur de communication avec le serveur.')
+      setErreur(err.response?.data?.message || 'Erreur de communication avec le serveur backend.')
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
-    <main style={{ maxWidth: '400px', margin: '4rem auto', padding: '2rem', border: '1px solid #ddd', borderRadius: '8px' }}>
+    <main style={{ maxWidth: '400px', margin: '4rem auto', padding: '2rem', border: '1px solid #ddd', borderRadius: '8px', backgroundColor: '#fff' }}>
       <h2 style={{ textAlign: 'center', marginBottom: '2rem' }}>Créer un compte</h2>
 
       {erreur && (
@@ -58,40 +60,48 @@ export default function SignUp() {
 
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: '1rem' }}>
-          <label style={{ display: 'block', marginBottom: '0.5rem' }}>Adresse Email :</label>
+          <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Adresse Email :</label>
           <input 
             type="email" 
             style={{ width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
             value={email} 
             onChange={(e) => setEmail(e.target.value)} 
             placeholder="exemple@mail.com"
+            required
           />
         </div>
 
         <div style={{ marginBottom: '1rem' }}>
-          <label style={{ display: 'block', marginBottom: '0.5rem' }}>Mot de passe :</label>
+          <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Mot de passe :</label>
           <input 
             type="password" 
             style={{ width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
             value={password} 
             onChange={(e) => setPassword(e.target.value)} 
             placeholder="Minimum 6 caractères"
+            required
           />
         </div>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <label style={{ display: 'block', marginBottom: '0.5rem' }}>Confirmer le mot de passe :</label>
+          <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Confirmer le mot de passe :</label>
           <input 
             type="password" 
             style={{ width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
             value={confirmPassword} 
             onChange={(e) => setConfirmPassword(e.target.value)} 
             placeholder="Répétez votre mot de passe"
+            required
           />
         </div>
 
-        <button type="submit" className="ajout-panier-btn" style={{ width: '100%', padding: '0.75rem', cursor: 'pointer' }}>
-          S'inscrire
+        <button 
+          type="submit" 
+          className="ajout-panier-btn" 
+          style={{ width: '100%', padding: '0.75rem', cursor: loading ? 'not-allowed' : 'pointer', fontWeight: 'bold' }}
+          disabled={loading}
+        >
+          {loading ? 'Inscription en cours...' : "S'inscrire"}
         </button>
       </form>
 
